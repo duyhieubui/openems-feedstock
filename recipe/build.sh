@@ -23,4 +23,6 @@ done
 export OPENEMS_INSTALL_PATH="$PREFIX" CSXCAD_INSTALL_PATH="$PREFIX"
 export OPENEMS_NOSCM=1 CSXCAD_NOSCM=1
 export LD_LIBRARY_PATH="$PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
-"$PYTHON" -m pip install --no-build-isolation --no-deps --no-index ./CSXCAD/python ./openEMS/python
+# openEMS needs the installed CSXCAD Cython declarations to build its wheel.
+"$PYTHON" -m pip install --no-build-isolation --no-deps --no-index ./CSXCAD/python
+"$PYTHON" -m pip install --no-build-isolation --no-deps --no-index ./openEMS/python
