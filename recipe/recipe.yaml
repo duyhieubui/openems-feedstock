@@ -12,6 +12,9 @@ source:
   - url: https://codeload.github.com/thliebig/CSXCAD/tar.gz/c46e3206f20027b0b4605c797d07bddab76de942
     sha256: d1a2e032c3611a227252b860d727b926ebd8b311b505248f9f5c000aa8fced4c
     target_directory: CSXCAD
+    patches:
+      - if: win
+        then: windows-conda-dll-path.patch
   - url: https://codeload.github.com/thliebig/fparser/tar.gz/4b9c845b449b520c4b8c5f23c74cd04820084f81
     sha256: 07f320b67df0f80a13766b0a74b2372edcba465ee33366bc57962bdfb76c0d1b
     target_directory: fparser
@@ -23,8 +26,8 @@ source:
     target_directory: AppCSXCAD
 
 build:
-  number: 1
-  skip: not (linux and x86_64)
+  number: 2
+  skip: not (x86_64 and (linux or win))
 
 requirements:
   build:
@@ -50,7 +53,8 @@ requirements:
     - zlib
     - libpng
     - qt6-main 6.12.*
-    - libgl-devel
+    - if: linux
+      then: libgl-devel
   run:
     - python ${{ python }}
     - numpy
@@ -61,12 +65,13 @@ requirements:
 
 tests:
   - script:
-      - python -c 'import h5py; print(h5py.version.info)'
       - python smoke.py
-      - test -x "$PREFIX/bin/AppCSXCAD"
-      - ldd -r "$PREFIX/bin/AppCSXCAD" > viewer-linkage.txt
-      - grep -F 'libQCSXCAD.so' viewer-linkage.txt
-      - '! grep -E "not found|undefined symbol" viewer-linkage.txt'
+      - if: linux
+        then:
+          - test -x "$PREFIX/bin/AppCSXCAD"
+          - ldd -r "$PREFIX/bin/AppCSXCAD" > viewer-linkage.txt
+          - grep -F 'libQCSXCAD.so' viewer-linkage.txt
+          - '! grep -E "not found|undefined symbol" viewer-linkage.txt'
     files:
       recipe:
         - smoke.py

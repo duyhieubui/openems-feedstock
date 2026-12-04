@@ -3,15 +3,25 @@
 import os
 from importlib.metadata import version
 from pathlib import Path
+import shutil
 import subprocess
+import sys
 from tempfile import TemporaryDirectory
 
+import h5py
 import numpy as np
 from CSXCAD import ContinuousStructure
 from openEMS.openEMS import openEMS
 
 assert version("openEMS") == "0.37.0"
 assert version("CSXCAD") == "0.7.0"
+print(h5py.version.info)
+
+if os.name == "nt":
+    import ctypes
+
+    assert shutil.which("AppCSXCAD.exe")
+    ctypes.WinDLL(str(Path(sys.prefix, "Library", "bin", "QCSXCAD.dll")))
 
 with TemporaryDirectory() as work:
     csx = ContinuousStructure()

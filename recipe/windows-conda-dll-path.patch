@@ -1,0 +1,19 @@
+--- a/python/CSXCAD/__init__.py
++++ b/python/CSXCAD/__init__.py
+@@ -5,8 +5,16 @@
+ AppCSXCAD_BIN = 'AppCSXCAD'
+ 
+ import os
+ if os.name == 'nt':
++    import sys
++
++    _conda_bin = os.path.join(sys.prefix, 'Library', 'bin')
++    # Keep the DLL directory registered for this process, including openEMS
++    # extensions imported after CSXCAD. Activation alone does not do this.
++    if os.path.isfile(os.path.join(_conda_bin, 'CSXCAD.dll')):
++        _conda_dll_dir = os.add_dll_directory(_conda_bin)
++        AppCSXCAD_BIN = os.path.join(_conda_bin, 'AppCSXCAD.exe')
+     _install_path = os.environ.get('CSXCAD_INSTALL_PATH', None)
+     if _install_path is None:
+         # openEMS is the primary user of CSXCAD, check if it has set an install path (fallback)
+         _install_path = os.environ.get('OPENEMS_INSTALL_PATH', None)
